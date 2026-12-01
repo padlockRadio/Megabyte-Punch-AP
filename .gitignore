@@ -1,0 +1,7 @@
+# build outputs
+dist/
+mod/bin/
+__pycache__/
+*.pyc
+# downloaded by build.ps1
+tools/bepinex/

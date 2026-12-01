@@ -1,0 +1,291 @@
+﻿# Q. What is this file?
+# A. This file contains options which allow you to configure your multiworld experience while allowing
+#    others to play how they want as well.
+#
+# Q. How do I use it?
+# A. The options in this file are weighted. This means the higher number you assign to a value, the
+#    more chances you have for that option to be chosen. For example, an option like this:
+#
+#    map_shuffle:
+#      on: 5
+#      off: 15
+#
+#    Means you have 5 chances for map shuffle to occur, and 15 chances for map shuffle to be turned
+#    off.
+#
+# Q. I've never seen a file like this before. What characters am I allowed to use?
+# A. This is a .yaml file. You are allowed to use most characters.
+#    To test if your yaml is valid or not, you can use this website:
+#        http://www.yamllint.com/
+#    You can also verify that your Archipelago options are valid at this site:
+#        https://archipelago.gg/check
+
+# Your name in-game, limited to 16 characters.
+#     {player} will be replaced with the player's slot number.
+#     {PLAYER} will be replaced with the player's slot number, if that slot number is greater than 1.
+#     {number} will be replaced with the counter value of the name.
+#     {NUMBER} will be replaced with the counter value of the name, if the counter value is greater than 1.
+name: Player{number}
+
+# Used to describe your yaml. Useful if you have multiple files.
+description: Default Megabyte Punch Template
+
+game: Megabyte Punch
+requires:
+  version: 0.6.8 # Version of Archipelago required for this yaml to work as expected.
+  game:
+    Megabyte Punch: 0.9.0 # Version of the world required for this yaml to work as expected.
+
+Megabyte Punch:
+  ################
+  # Game Options #
+  ################
+  progression_balancing:
+    # A system that can move progression earlier, to try and prevent the player from getting stuck and bored early.
+    # 
+    # A lower setting means more getting stuck. A higher setting means less getting stuck.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 0
+    # Maximum value is 99
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-0-99: 0 # random value between 0 and 99
+    disabled: 0 # equivalent to 0
+    normal: 50 # equivalent to 50
+    extreme: 0 # equivalent to 99
+
+  accessibility:
+    # Set rules for reachability of your items/locations.
+    # 
+    # **Full:** ensure everything can be reached and acquired.
+    # 
+    # **Minimal:** ensure what is needed to reach your goal can be acquired.
+    full: 50
+    minimal: 0
+
+  goal:
+    # What completes your game.
+    # Choices:
+    #     Final Boss: Defeat the Emperor
+    #     Tournament: Finish X number of 8 round Tournaments (X = Tournament Wins, must be 1 or more if enabled)
+    #     Both: Both goals (with Tournament Wins 0, only the final boss)
+    final_boss: 50
+    tournament: 0
+    both: 0
+
+  tournament_wins:
+    # The number of tournament wins to achieve. A tournament win is finishing all 8 rounds in a row. 
+    # Every tournament win is a check, and the Tournament goal needs X many wins. Minimum 1 if Tournament goal 
+    # is enabled
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 0
+    # Maximum value is 25
+    1: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-0-25: 0 # random value between 0 and 25
+
+  color_sanity:
+    # Shuffles colors into the multiworld. Color Capsules become locations.
+    'false': 0
+    'true': 50
+
+  chest_sanity:
+    # Which treasure chests are checks. Parts dropped by part chests will always be checks.
+    # Enabling this grants an additional check for breaking the chest itself.
+    # Choices:
+    #     Off: Breaking a chest gives no check. Parts dropped by part chests are still checks.
+    #     Part Chests: The 61 golden part chests are checks.
+    #     All: All 299 chests are checks (the 61 part chests and the 238 bit chests).
+    'off': 50
+    part_chests: 0
+    all: 0
+
+  achievements:
+    # Earning one of the 18 regular achievements sends a check: bosses, secrets, a tournament win, the Electro Caves
+    # speed run, and moderate kill/bit counts.
+    'false': 50
+    'true': 0
+
+  hard_achievements:
+    # Earning one of the 12 hard achievements sends a check: skill, grind and random ones (no-death and no-ability
+    # tournament wins, every tournament prize, big kill counts, ...)
+    'false': 50
+    'true': 0
+
+  achievement_item_pool:
+    # Decides what item types can land behind achievements.
+    # Choices:
+    #     Filler and Useful: Only filler and useful items (no progression, no traps).
+    #     Any: Any item. Hard achievements still never hold progression items.
+    filler_and_useful: 50
+    any: 0
+
+  new_part_boost:
+    # Parts you have not sent the location check for become 10x more likely to drop from part chests and random
+    # enemy drops. Heavily reduces grind.
+    'false': 50
+    'true': 0
+
+  bits_per_bundle:
+    # How many bits each Bit Bundle filler item gives.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 10
+    # Maximum value is 500
+    50: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-10-500: 0 # random value between 10 and 500
+
+  overclock_chance:
+    # Percentage of the filler items replaced with Overclocks. An Overclock makes your
+    # hits do 1.5x damage for 30 seconds, as soon as you are in control of your fighter in the adventure mode
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 0
+    # Maximum value is 20
+    3: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-0-20: 0 # random value between 0 and 20
+
+  traps:
+    # Put traps in the item pool. When off, there are no traps.
+    'false': 0
+    'true': 50
+
+  trap_chance:
+    # Percentage of the filler items (Bit Bundles) that are replaced with traps (when Traps is on). Traps go off
+    # as soon as you are in control of your fighter in the adventure; until then they wait.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 0
+    # Maximum value is 100
+    20: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-0-100: 0 # random value between 0 and 100
+
+  damage_trap_weight:
+    # How often Damage Trap is picked, relative to the other traps (0 = never). Adds 45% damage.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 0
+    # Maximum value is 10
+    5: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-0-10: 0 # random value between 0 and 10
+
+  enemy_trap_weight:
+    # How often Enemy Trap is picked, relative to the other traps (0 = never). Enemies of the current level drop in
+    # next to you.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 0
+    # Maximum value is 10
+    5: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-0-10: 0 # random value between 0 and 10
+
+  part_shuffle_trap_weight:
+    # How often Part Shuffle Trap is picked, relative to the other traps (0 = never). Your equipped parts are
+    # swapped for random ones from your collection.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 0
+    # Maximum value is 10
+    5: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-0-10: 0 # random value between 0 and 10
+
+  gravity_trap_weight:
+    # How often Gravity Trap is picked, relative to the other traps (0 = never). Heavy gravity for 15 seconds.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 0
+    # Maximum value is 10
+    5: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-0-10: 0 # random value between 0 and 10
+
+  reverse_trap_weight:
+    # How often Reverse Trap is picked, relative to the other traps (0 = never). Left and right swap for 15
+    # seconds.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 0
+    # Maximum value is 10
+    5: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-0-10: 0 # random value between 0 and 10
+
+  death_link:
+    # When you die, everyone who enabled death link dies. Of course, the reverse is true too.
+    'false': 50
+    'true': 0
+
+  death_link_trigger:
+    # What sends a death to everyone else on DeathLink (when Death Link is on).
+    # Choices:
+    #     Game Over: Only losing your last life in the adventure.
+    #     Death: Every life you lose in the adventure.
+    # Deaths you receive always cost you one life in the adventure.
+    game_over: 50
+    death: 0
+
+  ###########################
+  # Item & Location Options #
+  ###########################
+  local_items:
+    # Forces these items to be in their native world.
+    []
+
+  non_local_items:
+    # Forces these items to be outside their native world.
+    []
+
+  start_inventory:
+    # Start with the specified amount of these items. Example: {Bomb: 1, Arrow: 3}
+    {}
+
+  start_hints:
+    # Start with these item's locations prefilled into the ``!hint`` command.
+    []
+
+  start_location_hints:
+    # Start with these locations and their item prefilled into the ``!hint`` command.
+    []
+
+  exclude_locations:
+    # Prevent these locations from having an important item.
+    []
+
+  priority_locations:
+    # Prevent these locations from having an unimportant item.
+    []
+
+  item_links:
+    # Share part of your item pool with other players.
+    []
+
+  plando_items:
+    # Generic items plando.
+    []
