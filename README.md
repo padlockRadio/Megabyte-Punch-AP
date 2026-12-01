@@ -12,7 +12,7 @@ be modified to reduce grinding. Beating the goals is usually way easier than hun
 - [Archipelago](https://github.com/ArchipelagoMW/Archipelago/releases) 0.6.8 or newer
 - [BepInEx 5.4.23.5 (x86)](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.5): download `BepInEx_win_x86_5.4.23.5.zip` (the game is 32-bit; the x64 build won't load)
 - .NET Framework 3.5 enabled in Windows Features (BepInEx needs its `System.Core.dll`; most systems already have it)
-- From the releases page: `megabyte_punch.apworld`, `MegabytePunchAP-0.9.0.zip` and `Megabyte Punch.yaml` (optional template)
+- From the releases page: `megabyte_punch.apworld`, `MegabytePunchAP-0.9.0.zip` and `MegabytePunch.yaml` (optional template)
 
 ## Installation
 
@@ -22,7 +22,7 @@ be modified to reduce grinding. Beating the goals is usually way easier than hun
 3. Game Mod: extract the mod zip anywhere. In that folder, open PowerShelland run: `powershell -ExecutionPolicy Bypass -File .\install.ps1` 
    (add `-GameDir "<path to the game folder>"` if the game is not in `C:\Program Files (x86)\Steam\steamapps\common\MegabytePunch`). 
     It checks that BepInEx is installed, applies the two settings this Unity 4.2 game needs and copies the plugin.
-4. .yaml: edit `Megabyte Punch.yaml` or generate a new .yaml using the Archipelago client's built-in options creator. 
+4. .yaml: edit `MegabytePunch.yaml` or generate a new .yaml using the Archipelago client's built-in options creator. 
 
 To remove the mod, run `uninstall.ps1` from the same zip. It removes the plugin and keeps BepInEx and your Archipelago
 saves. To remove BepInEx too, delete `winhttp.dll`, `doorstop_config.ini`, `.doorstop_version` and the `BepInEx` folder
