@@ -7,8 +7,8 @@ from worlds.LauncherComponents import Component, Type, components, launch_subpro
 
 from .data import (ACH_TIER, ACHIEVEMENT_LOCATIONS, BOOSTS, CHEST_KIND, CHEST_LOCATIONS, CLEAR_LOCATIONS,
                    COLOR_LOCATIONS, DRILL_ITEMS, GAME_NAME, ITEM_BITS, ITEM_IDS, ITEM_LEVEL_ACCESS, LEVELS, LOCATION_IDS,
-                   NUM_COLORS, PART_ITEM_NAMES, PART_LOCATIONS, TOURNAMENT_ACCESS, TOURNAMENT_LOCATIONS, TRAPS,
-                   TUTORIAL_PART_ITEM, Loc, color_item_name, part_source_access)
+                   MOD_PROTOCOL, NUM_COLORS, PART_ITEM_NAMES, PART_LOCATIONS, TOURNAMENT_ACCESS, TOURNAMENT_LOCATIONS, TRAPS,
+                   TUTORIAL_PART_ITEM, WORLD_VERSION, Loc, color_item_name, part_source_access)
 from .options import MegabytePunchOptions
 
 EVENT_BOSS = "Final Boss Defeated"
@@ -245,5 +245,6 @@ class MegabytePunchWorld(World):
             "new_part_boost": bool(self.options.new_part_boost.value),
             "death_link": bool(self.options.death_link.value),
             "death_link_trigger": self.options.death_link_trigger.value,
-            "mod_protocol": 3,
+            "mod_protocol": MOD_PROTOCOL,
+            "world_version": WORLD_VERSION,
         }

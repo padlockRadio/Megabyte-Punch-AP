@@ -7,7 +7,7 @@ using UnityEngine;
 
 public static class ApHooks
 {
-    public const string ModVersion = "0.9.0";
+    public const string ModVersion = "0.9.1";
     public const string SaveDir = "ap_saves";
     const string OfflineSave = "ap_saves/_not_connected.xml";
 

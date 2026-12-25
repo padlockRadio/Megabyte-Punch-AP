@@ -12,7 +12,7 @@ from CommonClient import (ClientCommandProcessor, CommonContext, get_base_parser
 from NetUtils import ClientStatus
 
 from .data import (BRIDGE_PORT, GAME_NAME, ITEM_BITS, ITEM_IDS, ITEM_LEVEL_ACCESS, KEY_TO_LOCATION, LOCATION_IDS,
-                   LOCATION_TO_KEY, NUM_COLORS, PART_ITEM_NAMES, EFFECTS, color_item_name)
+                   LOCATION_TO_KEY, MOD_PROTOCOL, NUM_COLORS, PART_ITEM_NAMES, EFFECTS, WORLD_VERSION, color_item_name)
 
 ID_TO_ITEM = {v: k for k, v in ITEM_IDS.items()}
 ID_TO_LOCATION = {v: k for k, v in LOCATION_IDS.items()}
@@ -77,6 +77,7 @@ class MegabytePunchContext(CommonContext):
                 Utils.async_start(self.update_death_link(bool(self.slot_data.get("death_link", False))))
             self.send_slot()
             self.flush_pending()
+            self.check_seed_version()
         elif cmd == "ReceivedItems":
             self.send_state()
         elif cmd == "RoomUpdate":
@@ -106,9 +107,10 @@ class MegabytePunchContext(CommonContext):
         cause = str(data.get("cause") or f"{source} died.")
         self.send_game("DEATH", _clean(source), _clean(cause)[:200])
 
-    async def disconnect(self, allow_autoreconnect: bool = False) -> None:
+    async def connection_closed(self) -> None:
+        """Every way a connection ends: a lost server as well as the player's own disconnect."""
         self.send_game("APDOWN")
-        await super().disconnect(allow_autoreconnect)
+        await super().connection_closed()
 
     async def shutdown(self) -> None:
         if self.game_server:
@@ -118,6 +120,24 @@ class MegabytePunchContext(CommonContext):
     @property
     def ap_ready(self) -> bool:
         return self.slot is not None and self.server is not None
+
+    # versions
+    def warn(self, text: str) -> None:
+        logger.warning(text)
+        self.send_game("MSG", _clean(text))
+
+    def check_mod_version(self) -> None:
+        if self.mod_version != WORLD_VERSION:
+            self.warn(f"Version mismatch: the game has mod {self.mod_version}, Archipelago has world {WORLD_VERSION}. "
+                      f"Install both from the same release.")
+
+    def check_seed_version(self) -> None:
+        """Seeds up to 0.9.0 carry no world_version, only mod_protocol."""
+        made_with = str(self.slot_data.get("world_version", ""))
+        if (self.slot_data.get("mod_protocol", MOD_PROTOCOL) != MOD_PROTOCOL
+                or made_with and made_with.split(".")[:2] != WORLD_VERSION.split(".")[:2]):
+            self.warn(f"Version mismatch: this seed was made with world {made_with or 'of another version'}, "
+                      f"you have {WORLD_VERSION}. Some checks or items may not work.")
 
     # game -> AP
     def flush_pending(self) -> None:
@@ -145,6 +165,7 @@ class MegabytePunchContext(CommonContext):
         if cmd == "HELLO":
             self.mod_version = fields[1] if len(fields) > 1 else "?"
             logger.info(f"Megabyte Punch connected (mod {self.mod_version}).")
+            self.check_mod_version()
             if self.slot is not None:
                 self.send_slot()
         elif cmd == "SLOTOK":
@@ -212,6 +233,8 @@ class MegabytePunchContext(CommonContext):
     def send_state(self) -> None:
         if self.slot is None or self.game_writer is None:
             return
+        if not self.items_received:
+            return   # right after a connect: not known yet, not "nothing" (every slot starts with an item)
         access = bits = 0
         colors: List[str] = []
         parts: List[str] = []

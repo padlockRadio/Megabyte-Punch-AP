@@ -1,4 +1,6 @@
 """Static game data shared by the world and the client. Keep ID assignments stable."""
+import json
+import pkgutil
 import re
 from typing import Dict, List, NamedTuple, Optional, Tuple
 
@@ -7,6 +9,9 @@ from .game_data import CAPSULE_SCENES, CHESTS, DRILL_PARTS, PAINT_NAMES, PART_NA
 GAME_NAME = "Megabyte Punch"
 BASE_ID = 7_350_000
 BRIDGE_PORT = 47123
+MOD_PROTOCOL = 3    # raise when a seed needs a newer client and mod
+# the only place the version is written; build.ps1 checks that the mod carries the same one
+WORLD_VERSION: str = json.loads(pkgutil.get_data(__package__, "archipelago.json").decode("utf-8"))["world_version"]
 
 
 class Level(NamedTuple):

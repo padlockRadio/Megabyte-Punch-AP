@@ -615,8 +615,8 @@ public class ApMod : MonoBehaviour
         stats = new int[4];
         tournamentWins = 0;
         effectsDone.Clear();
-        if (!File.Exists(StatePath)) return;
-        string[] lines = File.ReadAllLines(StatePath);
+        string[] lines = ApStateFile.Read(StatePath);
+        if (lines == null) return;
         for (int i = 0; i < lines.Length; i++)
         {
             int eq = lines[i].IndexOf('=');
@@ -654,7 +654,7 @@ public class ApMod : MonoBehaviour
             sb.Append("tourney=").Append(tournamentWins).Append('\n');
             sb.Append("effects=").Append(JoinKeys(effectsDone)).Append('\n');
             sb.Append("stats=").Append(stats[0]).Append(',').Append(stats[1]).Append(',').Append(stats[2]).Append(',').Append(stats[3]).Append('\n');
-            File.WriteAllText(StatePath, sb.ToString());
+            ApStateFile.Write(StatePath, sb.ToString());
         }
         catch (Exception e) { UnityEngine.Debug.Log("[AP] SaveState: " + e); }
     }

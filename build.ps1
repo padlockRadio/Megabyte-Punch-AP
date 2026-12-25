@@ -7,6 +7,10 @@ $root = $PSScriptRoot
 $managed = Join-Path $GameDir "MegabytePunch_Data\Managed"
 if (-not (Test-Path (Join-Path $managed "Assembly-CSharp.dll"))) { throw "Megabyte Punch not found at $GameDir (use -GameDir)" }
 $asm = Join-Path $managed "Assembly-CSharp.dll"
+$worldVersion = (Get-Content "$root\apworld\megabyte_punch\archipelago.json" -Raw | ConvertFrom-Json).world_version
+if (-not (Select-String -Path "$root\mod\src\ApHooks.cs" -SimpleMatch "ModVersion = `"$worldVersion`"" -Quiet)) {
+    throw "ModVersion in ApHooks.cs is not the world_version in archipelago.json ($worldVersion)"
+}
 $sdk = (dotnet --list-sdks | Select-Object -Last 1) -replace '^(\S+) \[(.+)\]$', '$2\$1'
 $csc = Join-Path $sdk "Roslyn\bincore\csc.dll"
 if (-not (Test-Path $csc)) { throw "csc.dll not found in the .NET SDK ($sdk)" }
