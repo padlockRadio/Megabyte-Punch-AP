@@ -70,15 +70,23 @@ public static class ApTraps
         return d != null && !d.GetIsDead() ? p : null;
     }
 
+    // talking to somebody or browsing the shop: effects wait until it is over
+    static bool IsTalking(GameObject p)
+    {
+        DynamicObject d = p != null ? p.GetComponent<DynamicObject>() : null;
+        return d != null && d.isTalking;
+    }
+
     // per frame (from ApMod.Update)
     public static void Update()
     {
         float now = Time.realtimeSinceStartup;
         Tick(now);
         if (pending.Count == 0 || now < nextFire) return;
+        GameObject p = PlayerInControl();
+        if (IsTalking(p)) return;
         // adventure: the next effect in receive order. Tournament match: the next boost; traps keep waiting.
         int pick = -1;
-        GameObject p = PlayerInControl();
         if (p != null) pick = 0;
         else
         {
@@ -240,6 +248,13 @@ public static class ApTraps
         if (p == null)
         {
             ApMod.Notify("DeathLink: " + cause + " (you were safe outside the adventure)", true);
+            return;
+        }
+        // the shop does not notice its customer dying: its screen would stay open and keep taking the respawned
+        // player's input
+        if (ApHooks.IsShopping())
+        {
+            ApMod.Notify("DeathLink: " + cause + " (you were safe in the shop)", true);
             return;
         }
         ApMod.Notify("DeathLink: " + cause, true);

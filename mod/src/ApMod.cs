@@ -516,6 +516,7 @@ public class ApMod : MonoBehaviour
             gh.AddTotalBits(add);
         }
         finally { ApHooks.Granting = false; }
+        ApHooks.RefreshShopBits();
     }
 
     // the name the game's collection screen shows for a part prefab

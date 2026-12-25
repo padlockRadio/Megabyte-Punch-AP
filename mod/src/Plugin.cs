@@ -140,10 +140,11 @@ public class ApPlugin : BaseUnityPlugin
     }
 
     // Buy(): creature.inventory.AddMe(part) -> ApHooks.ShopAddPart(inventory, part)
+    //        creature.inventory.RoomForItem(name, false) -> ApHooks.ShopHasRoom(inventory, name, false)
     static IEnumerable<CodeInstruction> ShopBuy_Transpiler(IEnumerable<CodeInstruction> instructions)
     {
         MethodInfo hook = typeof(ApHooks).GetMethod("ShopAddPart");
-        int n = 0;
+        int n = 0, room = 0;
         foreach (CodeInstruction ci in instructions)
         {
             MethodInfo mi = ci.operand as MethodInfo;
@@ -154,9 +155,15 @@ public class ApPlugin : BaseUnityPlugin
                 ci.operand = hook;
                 n++;
             }
+            else if ((ci.opcode == OpCodes.Call || ci.opcode == OpCodes.Callvirt) && mi != null && mi.Name == "RoomForItem")
+            {
+                ci.opcode = OpCodes.Call;
+                ci.operand = typeof(ApHooks).GetMethod("ShopHasRoom");
+                room++;
+            }
             yield return ci;
         }
-        if (n != 1) throw new Exception("expected one inventory.AddMe call in Buy, found " + n);
+        if (n != 1 || room != 1) throw new Exception("expected one inventory.AddMe and one RoomForItem call in Buy, found " + n + " and " + room);
     }
 
     // Overclock: the player's hits do more damage while it lasts

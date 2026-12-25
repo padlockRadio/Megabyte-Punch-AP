@@ -199,6 +199,31 @@ public static class ApHooks
         catch (Exception e) { UnityEngine.Debug.Log("[AP] OnShopStarted: " + e); }
     }
 
+    // replaces inventory.RoomForItem(name, false) in ShopAbilityScript.Buy: a part Archipelago has not sent never
+    // enters the inventory, so a full one must not stop the player from buying its check
+    public static bool ShopHasRoom(InventoryAbilityScript inv, string partName, bool putBackExemption)
+    {
+        return ApMod.BlockPart(partName) || inv.RoomForItem(partName, putBackExemption);
+    }
+
+    // the shop writes its "Total bits" sign once when it opens: rewrite it when Archipelago hands over bits
+    static FieldInfo totalBitsSignField;
+    public static void RefreshShopBits()
+    {
+        try
+        {
+            ShopAbilityScript shop = (ShopAbilityScript)UnityEngine.Object.FindObjectOfType(typeof(ShopAbilityScript));
+            if (shop == null) return;
+            if (totalBitsSignField == null)
+                totalBitsSignField = typeof(ShopAbilityScript).GetField("totalBitsSign", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+            GameObject sign = (GameObject)totalBitsSignField.GetValue(shop);
+            if (sign == null) return;
+            TextMesh text = sign.transform.GetChild(0).GetComponent<TextMesh>();
+            text.text = "Total bits: \n " + GameHandler.Instance.GetTotalBits();
+        }
+        catch (Exception e) { UnityEngine.Debug.Log("[AP] RefreshShopBits: " + e); }
+    }
+
     // replaces inventory.AddMe(part) in ShopAbilityScript.Buy: buying a part Archipelago has not sent only sends
     // its check (the bits are still spent)
     public static void ShopAddPart(InventoryAbilityScript inv, BodyPartScript bp)
@@ -214,8 +239,41 @@ public static class ApHooks
             }
         }
         catch (Exception e) { UnityEngine.Debug.Log("[AP] ShopAddPart: " + e); }
+        SetThanksLine(block);
         if (!block) { inv.AddMe(bp); return; }
         UnityEngine.Object.Destroy(bp.gameObject);
+    }
+
+    // the shopkeeper's "I've put the chosen part in your inventory." is wrong for a part that only sends its check.
+    // Set at every sale, before the dialog opens.
+    const string SentLine = "I've sent the chosen part \nto Archipelago.\n";
+    static string inventoryLine;
+    static void SetThanksLine(bool sent)
+    {
+        try
+        {
+            ShopAbilityScript shop = (ShopAbilityScript)UnityEngine.Object.FindObjectOfType(typeof(ShopAbilityScript));
+            if (shop == null) return;
+            string[] lines = GameHandler.Instance.dialogData.dialogs[shop.thanksOutroDialog].lines;
+            for (int i = 0; i < lines.Length; i++)
+            {
+                if (lines[i] == null) continue;
+                if (sent && lines[i].Contains("inventory")) { inventoryLine = lines[i]; lines[i] = SentLine; }
+                else if (!sent && lines[i] == SentLine) lines[i] = inventoryLine;
+            }
+        }
+        catch (Exception e) { UnityEngine.Debug.Log("[AP] SetThanksLine: " + e); }
+    }
+
+    // true from the shopkeeper's greeting until the shop closes
+    static FieldInfo shopStateField;
+    public static bool IsShopping()
+    {
+        ShopAbilityScript shop = (ShopAbilityScript)UnityEngine.Object.FindObjectOfType(typeof(ShopAbilityScript));
+        if (shop == null) return false;
+        if (shopStateField == null)
+            shopStateField = typeof(ShopAbilityScript).GetField("state", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+        return Convert.ToInt32(shopStateField.GetValue(shop)) != 0;   // 0 = STANDBY
     }
 
     // New Part Drop Boost: parts whose check is not sent yet get 10x their weight. Both rolls below mirror the
